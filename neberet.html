@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የፍኖተ ሎዛ ሰንበት ትምህርት ቤት የንብረት መቆጣጠርያ ሲስተም</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fc;
+            --bg-card: #ffffff;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-muted: #a0aec0;
+            --accent: #3182ce;
+            --accent-dark: #2c5282;
+            --border: #e2e8f0;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+            --returned: #48bb78;
+            --not-returned: #f56565;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        .dark {
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --bg-card: #2d3748;
+            --text-primary: #f7fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #a0aec0;
+            --accent: #63b3ed;
+            --accent-dark: #4299e1;
+            --border: #4a5568;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: white;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+        }
+
+        .controls {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px var(--shadow);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(49, 130, 206, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(49, 130, 206, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        input[type="text"], input[type="date"], select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px var(--shadow);
+            overflow-x: auto;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th.center {
+            text-align: center;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td.center {
+            text-align: center;
+        }
+
+        tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .status-cell {
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .status-returned {
+            color: var(--returned);
+        }
+
+        .status-not-returned {
+            color: var(--not-returned);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px var(--shadow);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px var(--shadow);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .action-btn {
+            padding: 0.4rem 0.8rem;
+            font-size: 13px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-right: 0.5rem;
+        }
+
+        .edit-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: var(--accent-dark);
+        }
+
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #e53e3e;
+        }
+
+        .filter-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.25rem;
+            }
+
+            .controls-grid, .filter-section {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>የፍኖተ ሎዛ ሰንበት ትምህርት ቤት የንብረት መቆጣጠርያ ሲስተም</h1>
+            <p class="subtitle">Finote Loza Sunday School Property Management System</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats" id="stats"></div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="controls-grid">
+                <button class="btn btn-primary" onclick="showAddRecordModal()">+ አዲስ ዝርዝር ጨምር</button>
+                <button class="btn btn-success" onclick="exportToExcel()">📊 Excel አውርድ</button>
+                <button class="btn btn-secondary" onclick="clearAllData()">🗑️ ሁሉንም አጽዳ</button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label>ማጣሪያ / Filter by Status</label>
+                    <select id="filterStatus" onchange="renderTable()">
+                        <option value="all">ሁሉም / All</option>
+                        <option value="returned">ተመልሷል / Returned</option>
+                        <option value="not-returned">አልተመለሰም / Not Returned</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ፈልግ / Search</label>
+                    <input type="text" id="searchInput" placeholder="ስም ወይም ንብረት ፈልግ..." oninput="renderTable()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Property Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="center">ተ.ቁ<br>#</th>
+                        <th>ንብረቱን የጠየቀው አካል ስም<br>Borrower Name</th>
+                        <th>የንብረቱ ዓይነት<br>Item Type</th>
+                        <th class="center">የወሰደበት ቀን<br>Date Taken</th>
+                        <th class="center">የመለሰበት ቀን<br>Date Returned</th>
+                        <th class="center">ተመልሷል<br>Returned</th>
+                        <th class="center">አልተመለሰም<br>Not Returned</th>
+                        <th>ንብረቱን የሰጠው ስም<br>Issued By</th>
+                        <th class="center">እርምጃ<br>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add/Edit Record Modal -->
+    <div class="modal" id="recordModal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modalTitle">አዲስ ዝርዝር ጨምር</h2>
+            <form id="recordForm">
+                <div class="form-group">
+                    <label>ንብረቱን የጠየቀው አካል ስም / Borrower Name *</label>
+                    <input type="text" id="borrowerName" required>
+                </div>
+                <div class="form-group">
+                    <label>የንብረቱ ዓይነት / Item Type *</label>
+                    <input type="text" id="itemType" required>
+                </div>
+                <div class="form-group">
+                    <label>የወሰደበት ቀን / Date Taken *</label>
+                    <input type="date" id="dateTaken" required>
+                    <small id="dateTakenEth" style="display: block; margin-top: 0.5rem; color: var(--text-muted);"></small>
+                </div>
+                <div class="form-group">
+                    <label>የመለሰበት ቀን / Date Returned</label>
+                    <input type="date" id="dateReturned">
+                    <small id="dateReturnedEth" style="display: block; margin-top: 0.5rem; color: var(--text-muted);"></small>
+                </div>
+                <div class="form-group">
+                    <label>ሁኔታ / Status *</label>
+                    <select id="status" required>
+                        <option value="not-returned">አልተመለሰም / Not Returned</option>
+                        <option value="returned">ተመልሷል / Returned</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ንብረቱን የሰጠው ስም / Issued By *</label>
+                    <input type="text" id="issuedBy" required>
+                </div>
+                <div class="controls-grid">
+                    <button type="submit" class="btn btn-primary">አስቀምጥ / Save</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('recordModal')">ሰርዝ / Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Ethiopian Calendar Functions
+        const ethiopianMonths = [
+            'መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት',
+            'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ኃምሌ', 'ነሐሴ', 'ጳጉሜ'
+        ];
+
+        function gregorianToEthiopian(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+
+            let jdn = Math.floor((1461 * (year + 4800 + Math.floor((month - 14) / 12))) / 4) +
+                      Math.floor((367 * (month - 2 - 12 * Math.floor((month - 14) / 12))) / 12) -
+                      Math.floor((3 * Math.floor((year + 4900 + Math.floor((month - 14) / 12)) / 100)) / 4) +
+                      day - 32075;
+
+            const r = (jdn - 1723856) % 1461;
+            const n = (r % 365) + 365 * Math.floor(r / 1460);
+
+            const ethYear = 4 * Math.floor((jdn - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
+            const ethMonth = Math.floor(n / 30) + 1;
+            const ethDay = (n % 30) + 1;
+
+            return { year: ethYear, month: ethMonth, day: ethDay };
+        }
+
+        function formatEthiopianDate(ethDate) {
+            return `${ethiopianMonths[ethDate.month - 1]} ${ethDate.day}, ${ethDate.year}`;
+        }
+
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        /* eslint-disable no-restricted-globals */
+        // Persistent Storage
+        const storage = {
+            get records() {
+                return JSON.parse(localStorage.getItem('property_records') || '[]');
+            },
+            set records(value) {
+                localStorage.setItem('property_records', JSON.stringify(value));
+            }
+        };
+        /* eslint-enable no-restricted-globals */
+
+        let editingRecordId = null;
+
+        // Show Ethiopian date when date changes
+        document.getElementById('dateTaken').addEventListener('change', (e) => {
+            if (e.target.value) {
+                const date = new Date(e.target.value);
+                const ethDate = gregorianToEthiopian(date);
+                document.getElementById('dateTakenEth').textContent =
+                    `Ethiopian: ${formatEthiopianDate(ethDate)}`;
+            }
+        });
+
+        document.getElementById('dateReturned').addEventListener('change', (e) => {
+            if (e.target.value) {
+                const date = new Date(e.target.value);
+                const ethDate = gregorianToEthiopian(date);
+                document.getElementById('dateReturnedEth').textContent =
+                    `Ethiopian: ${formatEthiopianDate(ethDate)}`;
+            }
+        });
+
+        // Modal Functions
+        function showAddRecordModal() {
+            editingRecordId = null;
+            document.getElementById('modalTitle').textContent = 'አዲስ ዝርዝር ጨምር';
+            document.getElementById('recordForm').reset();
+            document.getElementById('dateTakenEth').textContent = '';
+            document.getElementById('dateReturnedEth').textContent = '';
+            document.getElementById('recordModal').classList.add('active');
+            document.getElementById('borrowerName').focus();
+        }
+
+        function showEditRecordModal(recordId) {
+            editingRecordId = recordId;
+            const records = storage.records;
+            const record = records.find(r => r.id === recordId);
+
+            if (!record) return;
+
+            document.getElementById('modalTitle').textContent = 'ዝርዝር አርትዕ / Edit Record';
+            document.getElementById('borrowerName').value = record.borrowerName;
+            document.getElementById('itemType').value = record.itemType;
+            document.getElementById('dateTaken').value = record.dateTaken;
+            document.getElementById('dateReturned').value = record.dateReturned || '';
+            document.getElementById('status').value = record.status;
+            document.getElementById('issuedBy').value = record.issuedBy;
+
+            // Show Ethiopian dates
+            if (record.dateTaken) {
+                const date = new Date(record.dateTaken);
+                const ethDate = gregorianToEthiopian(date);
+                document.getElementById('dateTakenEth').textContent =
+                    `Ethiopian: ${formatEthiopianDate(ethDate)}`;
+            }
+            if (record.dateReturned) {
+                const date = new Date(record.dateReturned);
+                const ethDate = gregorianToEthiopian(date);
+                document.getElementById('dateReturnedEth').textContent =
+                    `Ethiopian: ${formatEthiopianDate(ethDate)}`;
+            }
+
+            document.getElementById('recordModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Custom Alert
+        function showAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <p style="margin-bottom: 1.5rem;">${message}</p>
+                    <button class="btn btn-primary" onclick="this.closest('.modal').remove()">እሺ / OK</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+        }
+
+        // Custom Confirm
+        function showConfirm(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            const modalContent = document.createElement('div');
+            modalContent.className = 'modal-content';
+
+            const messageP = document.createElement('p');
+            messageP.style.marginBottom = '1.5rem';
+            messageP.textContent = message;
+            modalContent.appendChild(messageP);
+
+            const buttonsDiv = document.createElement('div');
+            buttonsDiv.className = 'controls-grid';
+
+            const yesBtn = document.createElement('button');
+            yesBtn.className = 'btn btn-primary';
+            yesBtn.textContent = 'አዎ / Yes';
+            yesBtn.onclick = () => {
+                modal.remove();
+                onConfirm();
+            };
+
+            const noBtn = document.createElement('button');
+            noBtn.className = 'btn btn-secondary';
+            noBtn.textContent = 'አይ / No';
+            noBtn.onclick = () => modal.remove();
+
+            buttonsDiv.appendChild(yesBtn);
+            buttonsDiv.appendChild(noBtn);
+            modalContent.appendChild(buttonsDiv);
+            modal.appendChild(modalContent);
+
+            document.body.appendChild(modal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+        }
+
+        // Save Record
+        document.getElementById('recordForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const record = {
+                id: editingRecordId || Date.now(),
+                borrowerName: document.getElementById('borrowerName').value.trim(),
+                itemType: document.getElementById('itemType').value.trim(),
+                dateTaken: document.getElementById('dateTaken').value,
+                dateReturned: document.getElementById('dateReturned').value || null,
+                status: document.getElementById('status').value,
+                issuedBy: document.getElementById('issuedBy').value.trim()
+            };
+
+            const records = storage.records;
+
+            if (editingRecordId) {
+                const index = records.findIndex(r => r.id === editingRecordId);
+                if (index !== -1) {
+                    records[index] = record;
+                }
+            } else {
+                records.push(record);
+            }
+
+            storage.records = records;
+            closeModal('recordModal');
+            renderTable();
+        });
+
+        // Delete Record
+        function deleteRecord(recordId) {
+            showConfirm('እርግጠኛ ነዎት ይህን ዝርዝር መሰረዝ ይፈልጋሉ? / Are you sure you want to delete this record?', () => {
+                const records = storage.records.filter(r => r.id !== recordId);
+                storage.records = records;
+                renderTable();
+            });
+        }
+
+        // Render Table
+        function renderTable() {
+            const records = storage.records;
+            const filterStatus = document.getElementById('filterStatus').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            // Filter records
+            let filteredRecords = records;
+
+            if (filterStatus !== 'all') {
+                filteredRecords = filteredRecords.filter(r => r.status === filterStatus);
+            }
+
+            if (searchTerm) {
+                filteredRecords = filteredRecords.filter(r =>
+                    r.borrowerName.toLowerCase().includes(searchTerm) ||
+                    r.itemType.toLowerCase().includes(searchTerm) ||
+                    r.issuedBy.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            if (filteredRecords.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            ምንም ዝርዝር የለም / No records found
+                        </td>
+                    </tr>
+                `;
+            } else {
+                filteredRecords.forEach((record, index) => {
+                    const tr = document.createElement('tr');
+
+                    // Serial Number
+                    const tdNum = document.createElement('td');
+                    tdNum.className = 'center';
+                    tdNum.textContent = index + 1;
+                    tr.appendChild(tdNum);
+
+                    // Borrower Name
+                    const tdBorrower = document.createElement('td');
+                    tdBorrower.textContent = record.borrowerName;
+                    tr.appendChild(tdBorrower);
+
+                    // Item Type
+                    const tdItem = document.createElement('td');
+                    tdItem.textContent = record.itemType;
+                    tr.appendChild(tdItem);
+
+                    // Date Taken
+                    const tdTaken = document.createElement('td');
+                    tdTaken.className = 'center';
+                    if (record.dateTaken) {
+                        const date = new Date(record.dateTaken);
+                        const ethDate = gregorianToEthiopian(date);
+                        tdTaken.innerHTML = `
+                            ${formatEthiopianDate(ethDate)}<br>
+                            <small style="color: var(--text-muted);">${date.toLocaleDateString('en-US')}</small>
+                        `;
+                    }
+                    tr.appendChild(tdTaken);
+
+                    // Date Returned
+                    const tdReturned = document.createElement('td');
+                    tdReturned.className = 'center';
+                    if (record.dateReturned) {
+                        const date = new Date(record.dateReturned);
+                        const ethDate = gregorianToEthiopian(date);
+                        tdReturned.innerHTML = `
+                            ${formatEthiopianDate(ethDate)}<br>
+                            <small style="color: var(--text-muted);">${date.toLocaleDateString('en-US')}</small>
+                        `;
+                    } else {
+                        tdReturned.textContent = '-';
+                    }
+                    tr.appendChild(tdReturned);
+
+                    // Returned Status
+                    const tdStatusReturned = document.createElement('td');
+                    tdStatusReturned.className = 'status-cell';
+                    if (record.status === 'returned') {
+                        tdStatusReturned.className += ' status-returned';
+                        tdStatusReturned.textContent = '✓';
+                    }
+                    tr.appendChild(tdStatusReturned);
+
+                    // Not Returned Status
+                    const tdStatusNotReturned = document.createElement('td');
+                    tdStatusNotReturned.className = 'status-cell';
+                    if (record.status === 'not-returned') {
+                        tdStatusNotReturned.className += ' status-not-returned';
+                        tdStatusNotReturned.textContent = '✗';
+                    }
+                    tr.appendChild(tdStatusNotReturned);
+
+                    // Issued By
+                    const tdIssued = document.createElement('td');
+                    tdIssued.textContent = record.issuedBy;
+                    tr.appendChild(tdIssued);
+
+                    // Actions
+                    const tdActions = document.createElement('td');
+                    tdActions.className = 'center';
+                    tdActions.innerHTML = `
+                        <button class="action-btn edit-btn" onclick="showEditRecordModal(${record.id})">✏️</button>
+                        <button class="action-btn delete-btn" onclick="deleteRecord(${record.id})">🗑️</button>
+                    `;
+                    tr.appendChild(tdActions);
+
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            updateStats();
+        }
+
+        // Update Stats
+        function updateStats() {
+            const records = storage.records;
+            const totalRecords = records.length;
+            const returnedCount = records.filter(r => r.status === 'returned').length;
+            const notReturnedCount = records.filter(r => r.status === 'not-returned').length;
+            const returnRate = totalRecords > 0 ? ((returnedCount / totalRecords) * 100).toFixed(1) : 0;
+
+            const statsDiv = document.getElementById('stats');
+            statsDiv.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${totalRecords}</div>
+                    <div class="stat-label">ጠቅላላ ዝርዝሮች / Total Records</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--returned);">${returnedCount}</div>
+                    <div class="stat-label">ተመልሷል / Returned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--not-returned);">${notReturnedCount}</div>
+                    <div class="stat-label">አልተመለሰም / Not Returned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${returnRate}%</div>
+                    <div class="stat-label">የመመለስ መጠን / Return Rate</div>
+                </div>
+            `;
+        }
+
+        // Export to Excel
+        function exportToExcel() {
+            const records = storage.records;
+
+            if (records.length === 0) {
+                showAlert('ምንም ዝርዝር የለም / No records to export');
+                return;
+            }
+
+            // Prepare data
+            const data = [];
+
+            // Header row
+            const header = ['ተ.ቁ', 'ንብረቱን የጠየቀው አካል ስም', 'የንብረቱ ዓይነት', 'የወሰደበት ቀን (Ethiopian)', 'የወሰደበት ቀን (Gregorian)', 'የመለሰበት ቀን (Ethiopian)', 'የመለሰበት ቀን (Gregorian)', 'ተመልሷል', 'አልተመለሰም', 'ንብረቱን የሰጠው ስም'];
+            data.push(header);
+
+            // Data rows
+            records.forEach((record, index) => {
+                const dateTaken = record.dateTaken ? new Date(record.dateTaken) : null;
+                const dateReturned = record.dateReturned ? new Date(record.dateReturned) : null;
+
+                const row = [
+                    index + 1,
+                    record.borrowerName,
+                    record.itemType,
+                    dateTaken ? formatEthiopianDate(gregorianToEthiopian(dateTaken)) : '',
+                    dateTaken ? dateTaken.toLocaleDateString('en-US') : '',
+                    dateReturned ? formatEthiopianDate(gregorianToEthiopian(dateReturned)) : '',
+                    dateReturned ? dateReturned.toLocaleDateString('en-US') : '',
+                    record.status === 'returned' ? '✓' : '',
+                    record.status === 'not-returned' ? '✗' : '',
+                    record.issuedBy
+                ];
+                data.push(row);
+            });
+
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(data);
+
+            // Set column widths
+            ws['!cols'] = [
+                { wch: 5 },   // ተ.ቁ
+                { wch: 25 },  // Borrower Name
+                { wch: 20 },  // Item Type
+                { wch: 22 },  // Date Taken (Eth)
+                { wch: 15 },  // Date Taken (Greg)
+                { wch: 22 },  // Date Returned (Eth)
+                { wch: 15 },  // Date Returned (Greg)
+                { wch: 10 },  // Returned
+                { wch: 10 },  // Not Returned
+                { wch: 20 }   // Issued By
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, 'Property Records');
+
+            // Download
+            const filename = `property_records_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, filename);
+        }
+
+        // Clear All Data
+        function clearAllData() {
+            showConfirm('እርግጠኛ ነዎት ሁሉንም መረጃ መሰረዝ ይፈልጋሉ? / Are you sure you want to delete all data?', () => {
+                storage.records = [];
+                renderTable();
+            });
+        }
+
+        // Initialize
+        renderTable();
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

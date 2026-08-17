@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የፍኖተ ሎዛ ሰ/ት/ቤት የሒሳብ መከታተያ ፎርም</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fc;
+            --bg-card: #ffffff;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-muted: #a0aec0;
+            --accent: #2d7a3e;
+            --accent-dark: #1e5a2e;
+            --border: #e2e8f0;
+            --success: #48bb78;
+            --income: #48bb78;
+            --expense: #f56565;
+            --balance: #4299e1;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        .dark {
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --bg-card: #2d3748;
+            --text-primary: #f7fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #a0aec0;
+            --accent: #68d391;
+            --accent-dark: #48bb78;
+            --border: #4a5568;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2d7a3e 0%, #1e5a2e 100%);
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: white;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+        }
+
+        .controls {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px var(--shadow);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2d7a3e 0%, #1e5a2e 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(45, 122, 62, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(45, 122, 62, 0.4);
+        }
+
+        .btn-income {
+            background: var(--income);
+            color: white;
+        }
+
+        .btn-expense {
+            background: var(--expense);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        input[type="text"], input[type="number"], input[type="date"], select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px var(--shadow);
+            overflow-x: auto;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        th {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th.center {
+            text-align: center;
+        }
+
+        th.right {
+            text-align: right;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td.center {
+            text-align: center;
+        }
+
+        td.right {
+            text-align: right;
+        }
+
+        tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .income-row {
+            background: rgba(72, 187, 120, 0.05);
+        }
+
+        .expense-row {
+            background: rgba(245, 101, 101, 0.05);
+        }
+
+        .amount-income {
+            color: var(--income);
+            font-weight: 600;
+        }
+
+        .amount-expense {
+            color: var(--expense);
+            font-weight: 600;
+        }
+
+        .amount-balance {
+            color: var(--balance);
+            font-weight: 700;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px var(--shadow);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px var(--shadow);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .required {
+            color: var(--expense);
+        }
+
+        .action-btn {
+            padding: 0.4rem 0.8rem;
+            font-size: 13px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-right: 0.5rem;
+        }
+
+        .edit-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .delete-btn {
+            background: var(--expense);
+            color: white;
+        }
+
+        .summary-section {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px var(--shadow);
+            margin-top: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .summary-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: var(--accent);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .summary-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.25rem;
+            }
+
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>የፍኖተ ሎዛ ሰ/ት/ቤት የሒሳብ መከታተያ ፎርም</h1>
+            <p class="subtitle">Finote Loza Church Financial Tracking System</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats" id="stats"></div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="controls-grid">
+                <button class="btn btn-income" onclick="showAddTransactionModal('income')">+ ገቢ ጨምር / Add Income</button>
+                <button class="btn btn-expense" onclick="showAddTransactionModal('expense')">+ ወጪ ጨምር / Add Expense</button>
+                <button class="btn btn-success" onclick="exportToExcel()">📊 Excel አውርድ</button>
+                <button class="btn btn-secondary" onclick="clearAllData()">🗑️ ሁሉንም አጽዳ</button>
+            </div>
+
+            <!-- Initial Balance Setting -->
+            <div style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label>መጀመሪያ በእጅ የነበረ ገንዘብ / Initial Cash on Hand</label>
+                    <input type="number" id="initialBalance" placeholder="0.00" oninput="updateInitialBalance()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="center">ተ.ቁ<br>#</th>
+                        <th class="center">ገቢ<br>Income</th>
+                        <th class="center">ወጪ<br>Expense</th>
+                        <th>ገቢ ያደረገው ክፍል<br>Income Department</th>
+                        <th>ወጪ ያደረገው ክፍል<br>Expense Department</th>
+                        <th class="right">የወጣው የገንዘብ መጠን<br>Amount Spent</th>
+                        <th class="right">የገባው ገንዘብ መጠን<br>Amount Received</th>
+                        <th class="right">በእጅ ያለ ገንዘብ<br>Cash on Hand</th>
+                        <th>የወጣበት አላማ<br>Expense Purpose</th>
+                        <th>የገቢው ምክንያት<br>Income Reason</th>
+                        <th class="center">እርምጃ<br>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary-section">
+            <h2 class="summary-title">አጠቃላይ ድምር / Summary Totals</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span class="summary-label">ጠቅላላ ገቢ / Total Income:</span>
+                    <span class="summary-value amount-income" id="totalIncome">0.00 ብር</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">ጠቅላላ ወጪ / Total Expense:</span>
+                    <span class="summary-value amount-expense" id="totalExpense">0.00 ብር</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">ተርፋፊ / Net Balance:</span>
+                    <span class="summary-value amount-balance" id="netBalance">0.00 ብር</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">የአሁኑ በእጅ ገንዘብ / Current Cash:</span>
+                    <span class="summary-value amount-balance" id="currentCash">0.00 ብር</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Transaction Modal -->
+    <div class="modal" id="transactionModal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modalTitle">ገቢ ጨምር</h2>
+            <form id="transactionForm">
+                <input type="hidden" id="transactionType">
+
+                <div class="form-group" id="incomeDeptGroup">
+                    <label>ገቢ ያደረገው ክፍል / Income Department <span class="required">*</span></label>
+                    <input type="text" id="incomeDept">
+                </div>
+
+                <div class="form-group" id="expenseDeptGroup">
+                    <label>ወጪ ያደረገው ክፍል / Expense Department <span class="required">*</span></label>
+                    <input type="text" id="expenseDept">
+                </div>
+
+                <div class="form-group" id="amountIncomeGroup">
+                    <label>የገባው ገንዘብ መጠን / Amount Received (ብር) <span class="required">*</span></label>
+                    <input type="number" id="amountIncome" step="0.01" placeholder="0.00">
+                </div>
+
+                <div class="form-group" id="amountExpenseGroup">
+                    <label>የወጣው የገንዘብ መጠን / Amount Spent (ብር) <span class="required">*</span></label>
+                    <input type="number" id="amountExpense" step="0.01" placeholder="0.00">
+                </div>
+
+                <div class="form-group" id="incomeReasonGroup">
+                    <label>የገቢው ምክንያት / Income Reason <span class="required">*</span></label>
+                    <textarea id="incomeReason" rows="3"></textarea>
+                </div>
+
+                <div class="form-group" id="expensePurposeGroup">
+                    <label>የወጣበት አላማ / Expense Purpose <span class="required">*</span></label>
+                    <textarea id="expensePurpose" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>ቀን / Date</label>
+                    <input type="date" id="transactionDate" required>
+                    <small id="transactionDateEth" style="display: block; margin-top: 0.5rem; color: var(--text-muted);"></small>
+                </div>
+
+                <div class="controls-grid">
+                    <button type="submit" class="btn btn-primary">አስቀምጥ / Save</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('transactionModal')">ሰርዝ / Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Ethiopian Calendar Functions
+        const ethiopianMonths = [
+            'መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት',
+            'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ኃምሌ', 'ነሐሴ', 'ጳጉሜ'
+        ];
+
+        function gregorianToEthiopian(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+
+            let jdn = Math.floor((1461 * (year + 4800 + Math.floor((month - 14) / 12))) / 4) +
+                      Math.floor((367 * (month - 2 - 12 * Math.floor((month - 14) / 12))) / 12) -
+                      Math.floor((3 * Math.floor((year + 4900 + Math.floor((month - 14) / 12)) / 100)) / 4) +
+                      day - 32075;
+
+            const r = (jdn - 1723856) % 1461;
+            const n = (r % 365) + 365 * Math.floor(r / 1460);
+
+            const ethYear = 4 * Math.floor((jdn - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
+            const ethMonth = Math.floor(n / 30) + 1;
+            const ethDay = (n % 30) + 1;
+
+            return { year: ethYear, month: ethMonth, day: ethDay };
+        }
+
+        function formatEthiopianDate(ethDate) {
+            return `${ethiopianMonths[ethDate.month - 1]} ${ethDate.day}, ${ethDate.year}`;
+        }
+
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        /* eslint-disable no-restricted-globals */
+        // Persistent Storage
+        const storage = {
+            get transactions() {
+                return JSON.parse(localStorage.getItem('finance_transactions') || '[]');
+            },
+            set transactions(value) {
+                localStorage.setItem('finance_transactions', JSON.stringify(value));
+            },
+            get initialBalance() {
+                return parseFloat(localStorage.getItem('initial_balance') || '0');
+            },
+            set initialBalance(value) {
+                localStorage.setItem('initial_balance', value.toString());
+            }
+        };
+        /* eslint-enable no-restricted-globals */
+
+        let editingTransactionId = null;
+
+        // Show Ethiopian date when date changes
+        document.getElementById('transactionDate').addEventListener('change', (e) => {
+            if (e.target.value) {
+                const date = new Date(e.target.value);
+                const ethDate = gregorianToEthiopian(date);
+                document.getElementById('transactionDateEth').textContent =
+                    `Ethiopian: ${formatEthiopianDate(ethDate)}`;
+            }
+        });
+
+        // Update Initial Balance
+        function updateInitialBalance() {
+            const value = parseFloat(document.getElementById('initialBalance').value) || 0;
+            storage.initialBalance = value;
+            renderTable();
+        }
+
+        // Load Initial Balance
+        document.getElementById('initialBalance').value = storage.initialBalance;
+
+        // Modal Functions
+        function showAddTransactionModal(type) {
+            editingTransactionId = null;
+            document.getElementById('transactionType').value = type;
+            document.getElementById('transactionForm').reset();
+            document.getElementById('transactionDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('transactionDateEth').textContent = '';
+
+            if (type === 'income') {
+                document.getElementById('modalTitle').textContent = 'ገቢ ጨምር / Add Income';
+                document.getElementById('incomeDeptGroup').style.display = 'block';
+                document.getElementById('expenseDeptGroup').style.display = 'none';
+                document.getElementById('amountIncomeGroup').style.display = 'block';
+                document.getElementById('amountExpenseGroup').style.display = 'none';
+                document.getElementById('incomeReasonGroup').style.display = 'block';
+                document.getElementById('expensePurposeGroup').style.display = 'none';
+            } else {
+                document.getElementById('modalTitle').textContent = 'ወጪ ጨምር / Add Expense';
+                document.getElementById('incomeDeptGroup').style.display = 'none';
+                document.getElementById('expenseDeptGroup').style.display = 'block';
+                document.getElementById('amountIncomeGroup').style.display = 'none';
+                document.getElementById('amountExpenseGroup').style.display = 'block';
+                document.getElementById('incomeReasonGroup').style.display = 'none';
+                document.getElementById('expensePurposeGroup').style.display = 'block';
+            }
+
+            document.getElementById('transactionModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Custom Alert
+        function showAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <p style="margin-bottom: 1.5rem;">${message}</p>
+                    <button class="btn btn-primary" onclick="this.closest('.modal').remove()">እሺ / OK</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+        }
+
+        // Custom Confirm
+        function showConfirm(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            const modalContent = document.createElement('div');
+            modalContent.className = 'modal-content';
+
+            const messageP = document.createElement('p');
+            messageP.style.marginBottom = '1.5rem';
+            messageP.textContent = message;
+            modalContent.appendChild(messageP);
+
+            const buttonsDiv = document.createElement('div');
+            buttonsDiv.className = 'controls-grid';
+
+            const yesBtn = document.createElement('button');
+            yesBtn.className = 'btn btn-primary';
+            yesBtn.textContent = 'አዎ / Yes';
+            yesBtn.onclick = () => {
+                modal.remove();
+                onConfirm();
+            };
+
+            const noBtn = document.createElement('button');
+            noBtn.className = 'btn btn-secondary';
+            noBtn.textContent = 'አይ / No';
+            noBtn.onclick = () => modal.remove();
+
+            buttonsDiv.appendChild(yesBtn);
+            buttonsDiv.appendChild(noBtn);
+            modalContent.appendChild(buttonsDiv);
+            modal.appendChild(modalContent);
+
+            document.body.appendChild(modal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+        }
+
+        // Save Transaction
+        document.getElementById('transactionForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const type = document.getElementById('transactionType').value;
+
+            const transaction = {
+                id: editingTransactionId || Date.now(),
+                type: type,
+                date: document.getElementById('transactionDate').value,
+                incomeDept: type === 'income' ? document.getElementById('incomeDept').value.trim() : '',
+                expenseDept: type === 'expense' ? document.getElementById('expenseDept').value.trim() : '',
+                amountIncome: type === 'income' ? parseFloat(document.getElementById('amountIncome').value) : 0,
+                amountExpense: type === 'expense' ? parseFloat(document.getElementById('amountExpense').value) : 0,
+                incomeReason: type === 'income' ? document.getElementById('incomeReason').value.trim() : '',
+                expensePurpose: type === 'expense' ? document.getElementById('expensePurpose').value.trim() : ''
+            };
+
+            const transactions = storage.transactions;
+
+            if (editingTransactionId) {
+                const index = transactions.findIndex(t => t.id === editingTransactionId);
+                if (index !== -1) {
+                    transactions[index] = transaction;
+                }
+            } else {
+                transactions.push(transaction);
+            }
+
+            // Sort by date
+            transactions.sort((a, b) => new Date(a.date) - new Date(b.date));
+            storage.transactions = transactions;
+
+            closeModal('transactionModal');
+            renderTable();
+        });
+
+        // Delete Transaction
+        function deleteTransaction(transactionId) {
+            showConfirm('እርግጠኛ ነዎት ይህን ዝርዝር መሰረዝ ይፈልጋሉ? / Are you sure you want to delete this record?', () => {
+                const transactions = storage.transactions.filter(t => t.id !== transactionId);
+                storage.transactions = transactions;
+                renderTable();
+            });
+        }
+
+        // Format Currency
+        function formatCurrency(amount) {
+            return amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // Render Table
+        function renderTable() {
+            const transactions = storage.transactions;
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            let runningBalance = storage.initialBalance;
+
+            if (transactions.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="11" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            ምንም ዝርዝር የለም / No transactions yet
+                        </td>
+                    </tr>
+                `;
+            } else {
+                transactions.forEach((transaction, index) => {
+                    const tr = document.createElement('tr');
+                    tr.className = transaction.type === 'income' ? 'income-row' : 'expense-row';
+
+                    // Update running balance
+                    if (transaction.type === 'income') {
+                        runningBalance += transaction.amountIncome;
+                    } else {
+                        runningBalance -= transaction.amountExpense;
+                    }
+
+                    // Serial Number
+                    const tdNum = document.createElement('td');
+                    tdNum.className = 'center';
+                    tdNum.textContent = index + 1;
+                    tr.appendChild(tdNum);
+
+                    // Income Indicator
+                    const tdIncome = document.createElement('td');
+                    tdIncome.className = 'center';
+                    if (transaction.type === 'income') {
+                        tdIncome.innerHTML = '<span style="font-size: 1.2rem; color: var(--income);">✓</span>';
+                    }
+                    tr.appendChild(tdIncome);
+
+                    // Expense Indicator
+                    const tdExpense = document.createElement('td');
+                    tdExpense.className = 'center';
+                    if (transaction.type === 'expense') {
+                        tdExpense.innerHTML = '<span style="font-size: 1.2rem; color: var(--expense);">✓</span>';
+                    }
+                    tr.appendChild(tdExpense);
+
+                    // Income Department
+                    const tdIncomeDept = document.createElement('td');
+                    tdIncomeDept.textContent = transaction.incomeDept || '-';
+                    tr.appendChild(tdIncomeDept);
+
+                    // Expense Department
+                    const tdExpenseDept = document.createElement('td');
+                    tdExpenseDept.textContent = transaction.expenseDept || '-';
+                    tr.appendChild(tdExpenseDept);
+
+                    // Amount Spent
+                    const tdAmountExpense = document.createElement('td');
+                    tdAmountExpense.className = 'right';
+                    if (transaction.amountExpense > 0) {
+                        tdAmountExpense.innerHTML = `<span class="amount-expense">${formatCurrency(transaction.amountExpense)} ብር</span>`;
+                    } else {
+                        tdAmountExpense.textContent = '-';
+                    }
+                    tr.appendChild(tdAmountExpense);
+
+                    // Amount Received
+                    const tdAmountIncome = document.createElement('td');
+                    tdAmountIncome.className = 'right';
+                    if (transaction.amountIncome > 0) {
+                        tdAmountIncome.innerHTML = `<span class="amount-income">${formatCurrency(transaction.amountIncome)} ብር</span>`;
+                    } else {
+                        tdAmountIncome.textContent = '-';
+                    }
+                    tr.appendChild(tdAmountIncome);
+
+                    // Cash on Hand (Running Balance)
+                    const tdBalance = document.createElement('td');
+                    tdBalance.className = 'right';
+                    tdBalance.innerHTML = `<span class="amount-balance">${formatCurrency(runningBalance)} ብር</span>`;
+                    tr.appendChild(tdBalance);
+
+                    // Expense Purpose
+                    const tdPurpose = document.createElement('td');
+                    tdPurpose.textContent = transaction.expensePurpose || '-';
+                    tr.appendChild(tdPurpose);
+
+                    // Income Reason
+                    const tdReason = document.createElement('td');
+                    tdReason.textContent = transaction.incomeReason || '-';
+                    tr.appendChild(tdReason);
+
+                    // Actions
+                    const tdActions = document.createElement('td');
+                    tdActions.className = 'center';
+                    tdActions.innerHTML = `
+                        <button class="action-btn delete-btn" onclick="deleteTransaction(${transaction.id})">🗑️</button>
+                    `;
+                    tr.appendChild(tdActions);
+
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            updateStats();
+        }
+
+        // Update Stats
+        function updateStats() {
+            const transactions = storage.transactions;
+            const initialBalance = storage.initialBalance;
+
+            const totalIncome = transactions.reduce((sum, t) => sum + t.amountIncome, 0);
+            const totalExpense = transactions.reduce((sum, t) => sum + t.amountExpense, 0);
+            const netBalance = totalIncome - totalExpense;
+            const currentCash = initialBalance + netBalance;
+
+            document.getElementById('totalIncome').textContent = `${formatCurrency(totalIncome)} ብር`;
+            document.getElementById('totalExpense').textContent = `${formatCurrency(totalExpense)} ብር`;
+            document.getElementById('netBalance').textContent = `${formatCurrency(netBalance)} ብር`;
+            document.getElementById('currentCash').textContent = `${formatCurrency(currentCash)} ብር`;
+
+            // Update stats cards
+            const statsDiv = document.getElementById('stats');
+            statsDiv.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--income);">${formatCurrency(totalIncome)}</div>
+                    <div class="stat-label">ጠቅላላ ገቢ / Total Income (ብር)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--expense);">${formatCurrency(totalExpense)}</div>
+                    <div class="stat-label">ጠቅላላ ወጪ / Total Expense (ብር)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--balance);">${formatCurrency(currentCash)}</div>
+                    <div class="stat-label">የአሁኑ በእጅ ገንዘብ / Current Cash (ብር)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${transactions.length}</div>
+                    <div class="stat-label">ጠቅላላ ዝርዝሮች / Total Transactions</div>
+                </div>
+            `;
+        }
+
+        // Export to Excel
+        function exportToExcel() {
+            const transactions = storage.transactions;
+
+            if (transactions.length === 0) {
+                showAlert('ምንም ዝርዝር የለም / No transactions to export');
+                return;
+            }
+
+            // Prepare data
+            const data = [];
+
+            // Header row
+            const header = ['ተ.ቁ', 'ገቢ', 'ወጪ', 'ገቢ ያደረገው ክፍል', 'ወጪ ያደረገው ክፍል', 'የወጣው የገንዘብ መጠን (ብር)', 'የገባው ገንዘብ መጠን (ብር)', 'በእጅ ያለ ገንዘብ (ብር)', 'የወጣበት አላማ', 'የገቢው ምክንያት', 'ቀን (Ethiopian)', 'ቀን (Gregorian)'];
+            data.push(header);
+
+            let runningBalance = storage.initialBalance;
+
+            // Data rows
+            transactions.forEach((transaction, index) => {
+                if (transaction.type === 'income') {
+                    runningBalance += transaction.amountIncome;
+                } else {
+                    runningBalance -= transaction.amountExpense;
+                }
+
+                const date = new Date(transaction.date);
+                const ethDate = gregorianToEthiopian(date);
+
+                const row = [
+                    index + 1,
+                    transaction.type === 'income' ? '✓' : '',
+                    transaction.type === 'expense' ? '✓' : '',
+                    transaction.incomeDept || '',
+                    transaction.expenseDept || '',
+                    transaction.amountExpense || '',
+                    transaction.amountIncome || '',
+                    runningBalance.toFixed(2),
+                    transaction.expensePurpose || '',
+                    transaction.incomeReason || '',
+                    formatEthiopianDate(ethDate),
+                    date.toLocaleDateString('en-US')
+                ];
+                data.push(row);
+            });
+
+            // Summary rows
+            const totalIncome = transactions.reduce((sum, t) => sum + t.amountIncome, 0);
+            const totalExpense = transactions.reduce((sum, t) => sum + t.amountExpense, 0);
+
+            data.push([]);
+            data.push(['አጠቃላይ ድምር / Summary']);
+            data.push(['ጠቅላላ ገቢ / Total Income:', '', '', '', '', '', totalIncome.toFixed(2)]);
+            data.push(['ጠቅላላ ወጪ / Total Expense:', '', '', '', '', totalExpense.toFixed(2)]);
+            data.push(['የአሁኑ በእጅ ገንዘብ / Current Cash:', '', '', '', '', '', '', runningBalance.toFixed(2)]);
+
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(data);
+
+            // Set column widths
+            ws['!cols'] = [
+                { wch: 5 },   // ተ.ቁ
+                { wch: 8 },   // ገቢ
+                { wch: 8 },   // ወጪ
+                { wch: 20 },  // Income Dept
+                { wch: 20 },  // Expense Dept
+                { wch: 15 },  // Amount Spent
+                { wch: 15 },  // Amount Received
+                { wch: 15 },  // Cash on Hand
+                { wch: 30 },  // Expense Purpose
+                { wch: 30 },  // Income Reason
+                { wch: 22 },  // Date (Eth)
+                { wch: 15 }   // Date (Greg)
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, 'Financial Records');
+
+            // Download
+            const filename = `financial_records_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, filename);
+        }
+
+        // Clear All Data
+        function clearAllData() {
+            showConfirm('እርግጠኛ ነዎት ሁሉንም መረጃ መሰረዝ ይፈልጋሉ? / Are you sure you want to delete all data?', () => {
+                storage.transactions = [];
+                storage.initialBalance = 0;
+                document.getElementById('initialBalance').value = 0;
+                renderTable();
+            });
+        }
+
+        // Initialize
+        renderTable();
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
